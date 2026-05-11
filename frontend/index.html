@@ -1,0 +1,285 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain MRI AI</title>
+    <link rel="stylesheet" href="/frontend/style.css">
+    <style>
+        .navbar {
+            background-color: #4CAF50;
+            overflow: hidden;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+        .navbar a:hover {
+            text-decoration: underline;
+        }
+        .content-area {
+            padding: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h2>🧠 Brain MRI Disease Detection</h2>
+    <div id="nav-links"></div>
+</div>
+
+<div class="content-area">
+    <div id="auth-required" class="hidden">
+        <h2>Please Log In</h2>
+        <p>You need to log in to use the MRI analysis tool.</p>
+        <a href="/login" style="padding: 10px 20px; background-color: #4CAF50; color: white; text-decoration: none; border-radius: 4px;">Login</a>
+        <a href="/register" style="padding: 10px 20px; background-color: #2196F3; color: white; text-decoration: none; border-radius: 4px; margin-left: 10px;">Register</a>
+    </div>
+
+    <div id="app" class="hidden">
+        <div class="container">
+            <h1>🧠 Brain MRI Disease Detection</h1>
+
+            <form id="uploadForm">
+                <input type="file" id="mriFile" accept="image/*" required />
+                <button type="submit">Analyze MRI</button>
+            </form>
+
+            <div id="loading" class="hidden">Analyzing MRI...</div>
+
+            <div id="result" class="hidden">
+                <h2>Result</h2>
+                <p><b>Disease:</b> <span id="disease"></span></p>
+                <p><b>Confidence:</b> <span id="confidence"></span>%</p>
+
+                <h3>Heatmap</h3>
+                <img id="heatmap" />
+
+                <h3>AI Medical Report</h3>
+                <pre id="report"></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/frontend/script.js"></script>
+<script>
+    // Check authentication on page load
+    function checkAuth() {
+        const token = localStorage.getItem('token');
+        const username = localStorage.getItem('username');
+
+        if (token && username) {
+            // User is logged in
+            document.getElementById('app').classList.remove('hidden');
+            document.getElementById('auth-required').classList.add('hidden');
+            document.getElementById('nav-links').innerHTML = `
+                <div>
+                    <span style="color: white; margin-right: 15px;">Welcome, ${username}!</span>
+                    <a href="/dashboard">Dashboard</a>
+                    <a href="/profile">Profile</a>
+                    <a href="#" onclick="logout()">Logout</a>
+                </div>
+            `;
+        } else {
+            // User is not logged in
+            document.getElementById('app').classList.add('hidden');
+            document.getElementById('auth-required').classList.remove('hidden');
+            document.getElementById('nav-links').innerHTML = `
+                <div>
+                    <a href="/login">Login</a>
+                    <a href="/register">Register</a>
+                </div>
+            `;
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
+        localStorage.removeItem('email');
+        localStorage.removeItem('full_name');
+        checkAuth();
+    }
+
+    checkAuth();
+</script>
+</body>
+</html> -->
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Brain MRI AI</title>
+    <link rel="stylesheet" href="/frontend/style.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px 32px 32px 32px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(102,126,234,0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        @media (max-width: 500px) {
+            .auth-container {
+                padding: 24px 8px 24px 8px;
+            }
+        }
+        .auth-container h1 {
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+        .form-group {
+            margin-bottom: 22px;
+            width: 100%;
+        }
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        input[type="text"],
+        input[type="password"],
+        input[type="email"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #f8f9fa;
+            transition: border 0.2s;
+        }
+        input:focus {
+            border: 1.5px solid #667eea;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(102,126,234,0.13);
+            transition: all 0.2s;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: translateY(-2px);
+        }
+        .link {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 15px;
+        }
+        .link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .link a:hover {
+            color: #764ba2;
+        }
+        .error {
+            color: #d32f2f;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .success {
+            color: #388e3c;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div style="text-align:center;margin-bottom:32px;margin-top:24px;">
+        <!-- <span style="font-size:2.2rem;font-weight:700;color:#667eea;letter-spacing:2px;">Spectros</span> -->
+    </div>
+    <div class="auth-container">
+        <h1>Login</h1>
+        <div id="message"></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username:</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit">Login</button>
+        </form>
+        <div class="link">
+            Don't have an account? <a href="/register">Register here</a>
+        </div>
+    </div>
+
+<script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        
+        try {
+            const response = await fetch('/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username, password })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                localStorage.setItem('token', data.access_token);
+                localStorage.setItem('username', data.user.username);
+                localStorage.setItem('email', data.user.email);
+                localStorage.setItem('full_name', data.user.full_name);
+                window.location.href = '/dashboard';
+            } else {
+                document.getElementById('message').innerHTML = 
+                    `<div class="error">Error: ${data.detail}</div>`;
+            }
+        } catch (error) {
+            document.getElementById('message').innerHTML = 
+                `<div class="error">Error: ${error.message}</div>`;
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Brain MRI AI</title>
+    <link rel="stylesheet" href="/frontend/style.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar h2 {
+            margin: 0;
+            color: #2c3e50;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .navbar div {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .navbar a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .navbar a:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-1px);
+        }
+        .profile-container {
+            max-width: 500px;
+            margin: 60px auto;
+            padding: 40px 32px 32px 32px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(102,126,234,0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .profile-container h1 {
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+        .form-group {
+            margin-bottom: 22px;
+            width: 100%;
+        }
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        input[type="text"],
+        input[type="email"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #f8f9fa;
+            transition: border 0.2s;
+        }
+        input:focus {
+            border: 1.5px solid #667eea;
+            outline: none;
+        }
+        button {
+            padding: 13px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(102,126,234,0.13);
+            transition: all 0.2s;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #e1e8ed;
+            color: #667eea;
+            margin-left: 10px;
+            font-weight: 600;
+            border: none;
+            box-shadow: none;
+            transition: background 0.2s, color 0.2s;
+        }
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .error {
+            background-color: #ffebee;
+            color: #d32f2f;
+        }
+        .success {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h2>Spectros</h2>
+    <div>
+        <a href="/dashboard">Dashboard</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+</div>
+
+<div class="profile-container">
+    <h1>My Profile</h1>
+    <div id="message"></div>
+
+    <form id="profileForm">
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" disabled>
+        </div>
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" required>
+        </div>
+        <div class="form-group">
+            <label for="full_name">Full Name:</label>
+            <input type="text" id="full_name" required>
+        </div>
+
+        <button type="submit">Update Profile</button>
+        <a href="/dashboard" style="text-decoration: none;">
+            <button type="button" class="btn-secondary">Back to Dashboard</button>
+        </a>
+    </form>
+</div>
+
+<script>
+    // Check if logged in
+    if (!localStorage.getItem('token')) {
+        window.location.href = '/login';
+    }
+
+    // Load profile data
+    async function loadProfile() {
+        try {
+            const response = await fetch('/auth/profile', {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                document.getElementById('username').value = data.username;
+                document.getElementById('email').value = data.email;
+                document.getElementById('full_name').value = data.full_name;
+            } else {
+                document.getElementById('message').innerHTML = 
+                    `<div class="message error">Error loading profile</div>`;
+            }
+        } catch (error) {
+            document.getElementById('message').innerHTML = 
+                `<div class="message error">Error: ${error.message}</div>`;
+        }
+    }
+
+    // Handle profile update
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const email = document.getElementById('email').value;
+        const full_name = document.getElementById('full_name').value;
+        const username = localStorage.getItem('username');
+        const password = 'dummy-password'; // Can't change password from here
+
+        try {
+            const response = await fetch('/auth/profile', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({ username, email, full_name, password })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                localStorage.setItem('email', data.email);
+                localStorage.setItem('full_name', data.full_name);
+                document.getElementById('message').innerHTML = 
+                    `<div class="message success">Profile updated successfully!</div>`;
+            } else {
+                document.getElementById('message').innerHTML = 
+                    `<div class="message error">Error: ${data.detail}</div>`;
+            }
+        } catch (error) {
+            document.getElementById('message').innerHTML = 
+                `<div class="message error">Error: ${error.message}</div>`;
+        }
+    });
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
+        localStorage.removeItem('email');
+        localStorage.removeItem('full_name');
+        window.location.href = '/login';
+    }
+
+    // Load profile on page load
+    loadProfile();
+</script>
+</body>
+</html>

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Brain MRI AI</title>
+    <link rel="stylesheet" href="/frontend/style.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar h2 {
+            margin: 0;
+            color: #2c3e50;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .navbar span {
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .navbar a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .navbar a:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: white;
+            padding: 30px 20px;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.08);
+            border-right: 1px solid #e1e8ed;
+        }
+
+        .sidebar h3 {
+            margin: 0 0 25px 0;
+            color: #2c3e50;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .sidebar button, .sidebar a {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border: 1px solid #e1e8ed;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            text-decoration: none;
+            color: #495057;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar button:hover, .sidebar a:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .sidebar button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content {
+            flex: 1;
+            padding: 40px;
+            background: #f8f9fa;
+        }
+
+        .content h2 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-weight: 600;
+            font-size: 28px;
+        }
+
+        .upload-section {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .upload-section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .file-input-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #667eea;
+        }
+
+        .file-input-label:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .file-input-label i {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .loading i {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .result-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-top: 30px;
+        }
+
+        .result-section h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .result-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-item h3 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+
+        .result-item p {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .heatmap-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .heatmap-container img {
+            max-width: 50%;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .report-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            margin-top: 30px;
+        }
+
+        .report-container h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .report-container pre {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            border: 1px solid #e1e8ed;
+        }
+
+        .scan-history-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .scan-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border: 1px solid #e1e8ed;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .scan-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .scan-item h3 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+
+        .scan-item .scan-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .scan-item p {
+            margin: 0;
+            color: #6c757d;
+        }
+
+        .scan-item .scan-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #c82333 0%, #a02622 100%);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        }
+
+        .no-scans {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+            .content {
+                padding: 20px;
+            }
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+            .scan-item .scan-details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h2>Spectros</h2>
+    <div class="user-info">
+        <span id="username-display"></span>
+        <a href="/profile">Profile</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    <div class="sidebar">
+        <h3>Menu</h3>
+        <button class="nav_button active" onclick="showSection('scan-upload')">New Scan</button>
+        <button onclick="showSection('scan-history')">Scan History</button>
+        <button onclick="window.location.href='/profile'">Profile</button>
+    </div>
+
+    <div class="content">
+        <!-- New Scan Section -->
+        <div id="scan-upload" class="upload-section">
+            <h2>Upload MRI Scan</h2>
+            <form id="uploadForm">
+                <div class="file-input-wrapper">
+                    <input type="file" id="mriFile" accept="image/*" required />
+                    <label for="mriFile" class="file-input-label">
+                        <i>📁</i>
+                        <span>Choose MRI Image File</span>
+                        <span style="font-size: 12px; opacity: 0.7;">Supported formats: JPG, PNG, DICOM</span>
+                    </label>
+                </div>
+                <button type="submit" class="btn">Analyze MRI</button>
+            </form>
+
+            <div id="loading" class="loading hidden">
+                <i>🔄</i>
+                Analyzing MRI scan with AI...
+            </div>
+
+            <div id="result" class="result-section hidden">
+                <h2>Analysis Results</h2>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <h3>Detected Condition</h3>
+                        <p id="disease"></p>
+                    </div>
+                    <div class="result-item">
+                        <h3>Confidence Level</h3>
+                        <p id="confidence"></p>
+                    </div>
+                </div>
+
+                <div class="heatmap-container">
+                    <h3>AI Attention Heatmap</h3>
+                    <img id="heatmap" alt="AI Attention Heatmap" />
+                </div>
+
+                <div class="report-container">
+                    <h3>AI Medical Report</h3>
+                    <pre id="report"></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan History Section -->
+        <div id="scan-history" class="scan-history-section hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0;">Scan History</h2>
+                <button class="btn" onclick="downloadPDF()" id="pdf-btn" style="display: none;">📥 Download as PDF</button>
+            </div>
+            <div id="scans-container"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    // Check if logged in
+    if (!localStorage.getItem('token')) {
+        window.location.href = '/login';
+    }
+
+    document.getElementById('username-display').textContent = localStorage.getItem('username');
+
+    function showSection(section) {
+        document.getElementById('scan-upload').classList.add('hidden');
+        document.getElementById('scan-history').classList.add('hidden');
+        document.getElementById(section).classList.remove('hidden');
+
+        // Update active button state
+        const buttons = document.querySelectorAll('.sidebar button');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        if (section === 'scan-history') {
+            loadScanHistory();
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
+        localStorage.removeItem('email');
+        localStorage.removeItem('full_name');
+        window.location.href = '/login';
+    }
+
+    // Handle file input display
+    document.getElementById('mriFile').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        const label = document.querySelector('.file-input-label');
+        if (file) {
+            label.innerHTML = `
+                <i>✅</i>
+                <span>${file.name}</span>
+                <span style="font-size: 12px; opacity: 0.7;">Click to change file</span>
+            `;
+        } else {
+            label.innerHTML = `
+                <i>📁</i>
+                <span>Choose MRI Image File</span>
+                <span style="font-size: 12px; opacity: 0.7;">Supported formats: JPG, PNG, DICOM</span>
+            `;
+        }
+    });
+
+    // Handle file upload
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const file = document.getElementById('mriFile').files[0];
+        if (!file) {
+            alert('Please select an MRI file to upload.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Analyzing...';
+
+        document.getElementById('loading').classList.remove('hidden');
+        document.getElementById('result').classList.add('hidden');
+
+        try {
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                document.getElementById('disease').textContent = data.disease;
+                document.getElementById('confidence').textContent = (data.confidence * 100).toFixed(2) + '%';
+                document.getElementById('heatmap').src = data.heatmap_path;
+                document.getElementById('report').textContent = data.report;
+                document.getElementById('result').classList.remove('hidden');
+                // Scroll to results
+                document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                alert('Error: ' + (data.detail || 'Failed to analyze the MRI scan.'));
+            }
+        } catch (error) {
+            alert('Error: ' + error.message);
+        } finally {
+            document.getElementById('loading').classList.add('hidden');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Analyze MRI';
+        }
+    });
+
+    async function loadScanHistory() {
+        try {
+            const response = await fetch('/scan/history', {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                const container = document.getElementById('scans-container');
+                container.innerHTML = '';
+
+                if (data.scans.length === 0) {
+                    container.innerHTML = '<div class="no-scans">No scans found. Upload your first MRI scan to get started.</div>';
+                    document.getElementById('pdf-btn').style.display = 'none';
+                } else {
+                    document.getElementById('pdf-btn').style.display = 'block';
+                    data.scans.forEach(scan => {
+                        const scanEl = document.createElement('div');
+                        scanEl.className = 'scan-item';
+                        scanEl.innerHTML = `
+                            <h3>${scan.filename}</h3>
+                            <div class="scan-details">
+                                <p><strong>Disease:</strong> ${scan.disease}</p>
+                                <p><strong>Confidence:</strong> ${(scan.confidence * 100).toFixed(2)}%</p>
+                                <p><strong>Date:</strong> ${new Date(scan.created_at).toLocaleString()}</p>
+                                <p><strong>Status:</strong> <span style="color: #28a745;">Completed</span></p>
+                            </div>
+                            <div class="scan-actions">
+                                <button class="btn" onclick="viewScanReport(${scan.id})">View Report</button>
+                                <button class="btn btn-danger" onclick="deleteScan(${scan.id})">Delete</button>
+                            </div>
+                        `;
+                        container.appendChild(scanEl);
+                    });
+                }
+            }
+        } catch (error) {
+            alert('Error loading scans: ' + error.message);
+        }
+    }
+
+    async function viewScanReport(scanId) {
+        try {
+            const response = await fetch(`/scan/history/${scanId}`, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // Create a modal or dialog with download option
+                const reportContent = `Disease: ${data.disease}\nConfidence: ${(data.confidence * 100).toFixed(2)}%\n\nReport:\n${data.report}`;
+                
+                // Store data in window object for download function
+                window.currentReportData = {
+                    disease: data.disease,
+                    confidence: data.confidence,
+                    report: data.report,
+                    filename: data.filename,
+                    created_at: data.created_at
+                };
+
+                // Create modal dialog
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0, 0, 0, 0.5);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 2000;
+                `;
+
+                const dialog = document.createElement('div');
+                dialog.style.cssText = `
+                    background: white;
+                    padding: 30px;
+                    border-radius: 15px;
+                    max-width: 600px;
+                    max-height: 80vh;
+                    overflow-y: auto;
+                    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+                `;
+
+                dialog.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2 style="margin: 0; color: #2c3e50;">Scan Report</h2>
+                        <button onclick="this.closest('[data-modal]').remove()" style="background: none; border: none; font-size: 24px; cursor: pointer;">×</button>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <p style="margin: 10px 0;"><strong>Filename:</strong> ${data.filename}</p>
+                        <p style="margin: 10px 0;"><strong>Disease:</strong> ${data.disease}</p>
+                        <p style="margin: 10px 0;"><strong>Confidence:</strong> ${(data.confidence * 100).toFixed(2)}%</p>
+                        <p style="margin: 10px 0;"><strong>Date:</strong> ${new Date(data.created_at).toLocaleString()}</p>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <h3 style="margin-top: 0; color: #2c3e50;">Medical Report:</h3>
+                        <pre style="white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.6; margin: 0;">${data.report}</pre>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn" onclick="downloadReportPDF()" style="flex: 1;">📥 Download as PDF</button>
+                        <button class="btn" onclick="this.closest('[data-modal]').remove()" style="flex: 1; background: #6c757d;">Close</button>
+                    </div>
+                `;
+
+                modal.appendChild(dialog);
+                modal.setAttribute('data-modal', 'true');
+                document.body.appendChild(modal);
+            }
+        } catch (error) {
+            alert('Error: ' + error.message);
+        }
+    }
+
+    async function deleteScan(scanId) {
+        if (!confirm('Are you sure you want to delete this scan?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/scan/history/${scanId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
+            });
+
+            if (response.ok) {
+                loadScanHistory();
+            } else {
+                alert('Error deleting scan');
+            }
+        } catch (error) {
+            alert('Error: ' + error.message);
+        }
+    }
+
+    function downloadReportPDF() {
+        const data = window.currentReportData;
+        const username = localStorage.getItem('username');
+        const timestamp = new Date().toLocaleString();
+
+        const wrapper = document.createElement('div');
+        wrapper.style.padding = '30px';
+        wrapper.style.fontFamily = 'Arial, sans-serif';
+        wrapper.innerHTML = `
+            <div style="text-align: center; margin-bottom: 30px; border-bottom: 2px solid #667eea; padding-bottom: 20px;">
+                <h1 style="margin: 0; color: #667eea;">Brain MRI Scan Report</h1>
+                <p style="margin: 10px 0; color: #666;">User: ${username}</p>
+                <p style="margin: 5px 0; color: #666;">Generated: ${timestamp}</p>
+            </div>
+            <div style="margin-bottom: 30px;">
+                <h2 style="color: #2c3e50; border-bottom: 1px solid #ddd; padding-bottom: 10px;">Scan Details</h2>
+                <p style="margin: 10px 0;"><strong>Filename:</strong> ${data.filename}</p>
+                <p style="margin: 10px 0;"><strong>Disease:</strong> ${data.disease}</p>
+                <p style="margin: 10px 0;"><strong>Confidence:</strong> ${(data.confidence * 100).toFixed(2)}%</p>
+                <p style="margin: 10px 0;"><strong>Scan Date:</strong> ${new Date(data.created_at).toLocaleString()}</p>
+            </div>
+            <div>
+                <h2 style="color: #2c3e50; border-bottom: 1px solid #ddd; padding-bottom: 10px;">Medical Report</h2>
+                <pre style="white-space: pre-wrap; font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.6; background: #f8f9fa; padding: 15px; border-radius: 5px;">${data.report}</pre>
+            </div>
+        `;
+
+        document.body.appendChild(wrapper);
+
+        const options = {
+            margin: 15,
+            filename: `Brain_MRI_Report_${data.filename.split('.')[0]}_${new Date().toISOString().slice(0, 10)}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+        };
+
+        html2pdf().set(options).from(wrapper).save().finally(() => {
+            document.body.removeChild(wrapper);
+        });
+    }
+
+    function downloadPDF() {
+        const element = document.getElementById('scans-container');
+        const username = localStorage.getItem('username');
+        const timestamp = new Date().toLocaleString();
+
+        // Create a wrapper div with header and content
+        const wrapper = document.createElement('div');
+        wrapper.style.padding = '20px';
+        wrapper.style.fontFamily = 'Arial, sans-serif';
+        wrapper.innerHTML = `
+            <div style="text-align: center; margin-bottom: 30px; border-bottom: 2px solid #667eea; padding-bottom: 20px;">
+                <h1 style="margin: 0; color: #667eea;">Brain MRI Scan History Report</h1>
+                <p style="margin: 10px 0; color: #666;">User: ${username}</p>
+                <p style="margin: 5px 0; color: #666;">Generated: ${timestamp}</p>
+            </div>
+            ${element.innerHTML}
+        `;
+
+        // Append to body temporarily for html2pdf to process
+        document.body.appendChild(wrapper);
+
+        const options = {
+            margin: 10,
+            filename: `Brain_MRI_Scan_History_${new Date().toISOString().slice(0, 10)}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+        };
+
+        html2pdf().set(options).from(wrapper).save().finally(() => {
+            // Remove the wrapper after PDF is generated
+            document.body.removeChild(wrapper);
+        });
+    }
+</script>
+</body>
+</html>

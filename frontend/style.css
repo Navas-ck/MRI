@@ -1,0 +1,54 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    padding: 40px;
+}
+
+.container {
+    max-width: 700px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #2c3e50;
+}
+
+form {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 10px 20px;
+    background: #17a2b8;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #138496;
+}
+
+.hidden {
+    display: none;
+}
+
+#heatmap {
+    width: 100%;
+    margin-top: 10px;
+    border-radius: 8px;
+}
+
+pre {
+    background: #f1f1f1;
+    padding: 15px;
+    white-space: pre-wrap;
+    border-radius: 5px;
+}
